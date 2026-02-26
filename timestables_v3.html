@@ -1,0 +1,2656 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Times Tables Trainer v2.1 (Cleaner • Power-ups • Rainbow • Pass&Play • Certificates)</title>
+  <style>
+    :root{
+      --bg: #2b63c9; /* deep royal blue */
+      --panel: rgba(255,255,255,0.92);
+      --panel2: rgba(255,255,255,0.84);
+      --ink: #000000;
+      --muted: rgba(0,0,0,0.65);
+      --accent: #ffd54d;
+      --good: #1b8a3b;
+      --bad: #b00020;
+      --shadow: 0 12px 28px rgba(0,0,0,0.18);
+      --round: 18px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --dyslexic: "OpenDyslexic", "Atkinson Hyperlegible", "Lexend", Arial, sans-serif;
+    }
+    *{ box-sizing: border-box; }
+    body{
+      margin:0;
+      font-family: var(--font);
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(255,255,255,0.25), transparent 60%),
+                  radial-gradient(900px 500px at 80% 20%, rgba(255,255,255,0.18), transparent 60%),
+                  var(--bg);
+      color: var(--ink);
+    }
+
+    header{
+      max-width: 1100px;
+      margin: 18px auto 0;
+      padding: 0 14px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 10px;
+    }
+    .brand{ display:flex; flex-direction:column; gap:2px; }
+    .brand h1{ margin:0; font-size: 20px; font-weight: 900; letter-spacing: 0.2px; }
+    .brand .sub{ font-size: 13px; color: rgba(0,0,0,0.72); font-weight: 650; }
+
+    .topbar{ display:flex; gap: 10px; align-items:center; flex-wrap: wrap; justify-content:flex-end; }
+    .pill{
+      background: rgba(255,255,255,0.85);
+      border-radius: 999px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+
+    select, input[type="number"], input[type="password"], input[type="text"]{
+      font: inherit;
+      border-radius: 12px;
+      border: 1px solid rgba(0,0,0,0.18);
+      padding: 8px 10px;
+      background: rgba(255,255,255,0.92);
+      color: var(--ink);
+      outline: none;
+      max-width: 100%;
+    }
+    input[type="checkbox"]{ transform: scale(1.15); }
+
+    main{
+      max-width: 1100px;
+      margin: 12px auto 24px;
+      padding: 0 14px 44px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+    }
+    @media (max-width: 960px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: var(--panel);
+      border-radius: var(--round);
+      box-shadow: var(--shadow);
+      padding: 14px;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .card h2{ margin: 0 0 10px; font-size: 16px; font-weight: 900; }
+
+    .row{ display:flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .row.tight{ gap: 8px; }
+    .row.space{ justify-content: space-between; }
+
+    .tabs{ display:flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+    .tabbtn{
+      border: none;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(0,0,0,0.12);
+      padding: 10px 12px;
+      border-radius: 999px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .tabbtn.active{ background: var(--accent); border-color: rgba(0,0,0,0.18); }
+
+    button{
+      font: inherit;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 900;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.14);
+    }
+    button.primary{ background: var(--accent); }
+    button.danger{ background: rgba(176,0,32,0.12); border-color: rgba(176,0,32,0.35); }
+    button:disabled{ opacity: 0.55; cursor: not-allowed; }
+
+    .meta{ color: var(--muted); font-weight: 650; font-size: 13px; line-height: 1.25; }
+
+    .bigQ{
+      font-size: clamp(34px, 6vw, 54px);
+      font-weight: 950;
+      letter-spacing: 0.4px;
+      text-align: center;
+      padding: 14px 10px;
+      background: var(--panel2);
+      border-radius: var(--round);
+      border: 1px solid rgba(0,0,0,0.10);
+    }
+
+    .answerBox{
+      display:flex;
+      gap: 10px;
+      justify-content: center;
+      align-items:center;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+    .answerBox input{
+      width: min(170px, 60vw);
+      font-size: 28px;
+      text-align:center;
+      padding: 10px 10px;
+      border-radius: 16px;
+      font-family: var(--dyslexic);
+    }
+
+    .scoreline{
+      display:flex;
+      justify-content: space-between;
+      align-items:center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      background: rgba(255,255,255,0.65);
+      border: 1px solid rgba(0,0,0,0.10);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255,213,77,0.25);
+      border: 1px solid rgba(0,0,0,0.12);
+      font-weight: 900;
+      font-size: 13px;
+    }
+
+    .progressWrap{
+      width: 100%;
+      max-width: 420px;
+      height: 12px;
+      background: rgba(0,0,0,0.10);
+      border-radius: 999px;
+      overflow:hidden;
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+    .progressBar{ height: 100%; width: 0%; background: var(--accent); transition: width 250ms ease; }
+
+    .toast{
+      margin-top: 10px;
+      background: rgba(255,255,255,0.80);
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-weight: 750;
+      line-height: 1.25;
+    }
+    .toast.good{ border-color: rgba(27,138,59,0.35); }
+    .toast.bad{ border-color: rgba(176,0,32,0.35); }
+
+    .hr{ height: 1px; background: rgba(0,0,0,0.10); margin: 10px 0; }
+
+    .tableGrid{
+      display:grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 620px){
+      .tableGrid{ grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .chip{
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.8);
+      border: 1px solid rgba(0,0,0,0.12);
+    }
+
+    .shopGrid{
+      display:grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 760px){
+      .shopGrid{ grid-template-columns: 1fr; }
+    }
+    .shopItem{
+      background: rgba(255,255,255,0.86);
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 16px;
+      padding: 12px;
+      display:flex;
+      flex-direction:column;
+      gap: 8px;
+    }
+    .shopItem .title{
+      font-weight: 950;
+      font-size: 14px;
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:center;
+    }
+    .shopItem .desc{
+      color: rgba(0,0,0,0.70);
+      font-weight: 650;
+      font-size: 13px;
+      line-height: 1.25;
+    }
+
+    /* Overlays */
+    .overlay{
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index: 10000;
+      padding: 16px;
+    }
+    .modal{
+      width: min(720px, 96vw);
+      background: rgba(255,255,255,0.96);
+      border: 1px solid rgba(0,0,0,0.18);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .modal h3{ margin: 0 0 10px; font-size: 16px; font-weight: 950; }
+    .modal .meta{ margin-bottom: 10px; }
+
+    /* Confetti canvas */
+    #confettiCanvas{
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      display:none;
+      z-index: 9999;
+    }
+
+    /* Focus Mode: hide clutter during an active round */
+    body.focus header,
+    body.focus .tabs,
+    body.focus #sidebarCard,
+    body.focus #practiceConfig,
+    body.focus #practiceTables,
+    body.focus #practicePowerups,
+    body.focus #practiceFooterHint {
+      display:none !important;
+    }
+    body.focus main{
+      margin-top: 10px;
+      padding-bottom: 22px;
+    }
+    body.focus #tab_practice{
+      padding: 14px;
+    }
+    body.focus #practiceCore{
+      margin-top: 0;
+    }
+
+    /* Even cleaner on small screens */
+    @media (max-width: 520px){
+      .pill{ padding: 7px 10px; }
+      button{ width: 100%; }
+      .row{ gap: 8px; }
+      .tabs .tabbtn{ padding: 9px 10px; }
+      .scoreline{ flex-direction: column; align-items: stretch; }
+      .scoreline .row{ justify-content: center; }
+      .badge{ justify-content:center; }
+    }
+  </style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<header>
+  <div class="brand">
+    <h1>Times Tables Trainer v2.1</h1>
+    <div class="sub">Cleaner play • Power-ups • Rainbow confetti • Pass-and-Play • Certificates (Professor Robinson)</div>
+  </div>
+
+  <div class="topbar">
+    <div class="pill">
+      <strong>Profile</strong>
+      <select id="profileSelect"></select>
+    </div>
+    <div class="pill">
+      <span>⭐ <strong id="starsNow">0</strong></span>
+      <span class="meta">Shop unlocks at 20</span>
+    </div>
+    <div class="pill">
+      <label class="row tight" style="margin:0;">
+        <input type="checkbox" id="dyslexicToggle" checked>
+        <span><strong>Dyslexia font</strong></span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="practice">Practice</button>
+    <button class="tabbtn" data-tab="story">Story Challenge</button>
+    <button class="tabbtn" data-tab="teacher">Teacher Mode</button>
+    <button class="tabbtn" data-tab="shop" id="shopTabBtn">Star Shop</button>
+    <button class="tabbtn" data-tab="stats">Stats</button>
+    <button class="tabbtn" data-tab="coach">Coach</button>
+  </div>
+
+  <div class="grid">
+    <!-- LEFT: tabs -->
+    <div class="card" id="tab_practice">
+      <h2>Practice</h2>
+
+      <!-- CONFIG (hidden in focus mode) -->
+      <div id="practiceConfig">
+        <div class="row">
+          <div class="chip">
+            <strong>Mode</strong>
+            <select id="modeSel">
+              <option value="multiply">Multiply</option>
+              <option value="divide">Divide</option>
+              <option value="mixed">Mixed</option>
+            </select>
+          </div>
+
+          <div class="chip">
+            <strong>Timer</strong>
+            <select id="timerSel">
+              <option value="0">Off (calm)</option>
+              <option value="30">30 seconds</option>
+              <option value="60">60 seconds</option>
+            </select>
+          </div>
+
+          <div class="chip">
+            <strong>Countdown</strong>
+            <select id="countdownVisibleSel">
+              <option value="yes">Show</option>
+              <option value="no">Hide (quiet)</option>
+            </select>
+          </div>
+
+          <div class="chip">
+            <strong>Layouts</strong>
+            <select id="layoutSel">
+              <option value="mixedLayouts">Mixed layouts</option>
+              <option value="plainOnly">Plain only</option>
+            </select>
+          </div>
+
+          <button id="passPlayBtn">Pass &amp; Play</button>
+        </div>
+
+        <div class="hr"></div>
+      </div>
+
+      <!-- TABLES (hidden in focus mode) -->
+      <div id="practiceTables">
+        <div class="meta" style="margin-bottom:6px;"><strong>Select tables (1–12):</strong></div>
+        <div class="row">
+          <button id="allTablesBtn">Select all</button>
+          <button id="noneTablesBtn">Select none</button>
+          <div class="chip">
+            <strong>Everything except</strong>
+            <select id="exceptSel"><option value="none">—</option></select>
+            <button id="applyExceptBtn">Apply</button>
+          </div>
+        </div>
+        <div class="tableGrid" id="tableChecks" style="margin-top:10px;"></div>
+        <div class="hr"></div>
+      </div>
+
+      <!-- POWERUPS (hidden in focus mode) -->
+      <div id="practicePowerups">
+        <div class="row space">
+          <div class="meta"><strong>Power-ups</strong> (use one before a round; no cheating during the match)</div>
+          <span class="badge">🎒 In pocket: <span id="powerupPocket">—</span></span>
+        </div>
+        <div class="row" id="powerupButtons" style="margin-top:10px;"></div>
+        <div class="meta" id="powerupHint" style="margin-top:8px;">Buy power-ups in the Star Shop once it’s unlocked.</div>
+        <div class="hr"></div>
+      </div>
+
+      <!-- CORE GAME (kept in focus mode) -->
+      <div id="practiceCore">
+        <div class="row space">
+          <div class="row">
+            <button class="primary" id="startBtn">Start</button>
+            <button id="stopBtn" disabled>Stop</button>
+            <button id="skipBtn" disabled>Skip</button>
+          </div>
+          <div class="row tight">
+            <span class="badge">🔥 Streak: <span id="streakNow">0</span></span>
+            <span class="badge">✅ Correct: <span id="correctNow">0</span></span>
+            <span class="badge">🎯 Accuracy: <span id="accNow">0%</span></span>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="bigQ" id="qText">Press Start.</div>
+
+          <div class="answerBox">
+            <input id="ansInput" type="number" inputmode="numeric" autocomplete="off" placeholder="Answer" disabled>
+            <button class="primary" id="submitBtn" disabled>Submit</button>
+          </div>
+
+          <div class="scoreline">
+            <div class="row tight">
+              <span class="badge">⏱ <span id="timerDisplay">—</span></span>
+              <span class="badge">⭐ This round: <span id="roundStars">0</span></span>
+              <span class="badge">🏅 PB: <span id="pbDisplay">0</span></span>
+            </div>
+            <div style="min-width:260px; flex:1;">
+              <div class="meta"><strong>Next prize</strong> (shop unlocks at 20 ⭐)</div>
+              <div class="progressWrap"><div class="progressBar" id="prizeBar"></div></div>
+              <div class="meta" id="prizeText" style="margin-top:6px;">Earn stars to unlock goodies.</div>
+            </div>
+          </div>
+
+          <div id="feedback" class="toast">Tip: Mixed layouts is “stealth practise”. Like hiding vegetables in pasta sauce.</div>
+          <div id="practiceFooterHint" class="meta" style="margin-top:8px;">When a timed round starts, the screen automatically goes into Focus Mode (cleaner layout).</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="tab_story" style="display:none;">
+      <h2>Story Challenge (word problems)</h2>
+      <div class="meta">Unlocks per table at <strong>80% mastery</strong>. Worth <strong>3 stars</strong> each (plus bonuses).</div>
+      <div class="hr"></div>
+
+      <div class="row">
+        <div class="chip">
+          <strong>Unlocked tables</strong>
+          <select id="storyTableSel"></select>
+        </div>
+        <button class="primary" id="storyStartBtn">Start</button>
+        <button id="storyStopBtn" disabled>Stop</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="bigQ" id="storyText">Unlock a table to 80% mastery to begin.</div>
+        <div class="answerBox">
+          <input id="storyAns" type="number" inputmode="numeric" autocomplete="off" placeholder="Answer" disabled>
+          <button class="primary" id="storySubmitBtn" disabled>Submit</button>
+        </div>
+
+        <div class="scoreline">
+          <div class="row tight">
+            <span class="badge">⭐ Story stars: <span id="storyStars">0</span></span>
+            <span class="badge">✅ Correct: <span id="storyCorrect">0</span></span>
+            <span class="badge">🎯 Accuracy: <span id="storyAcc">0%</span></span>
+          </div>
+          <div class="row tight">
+            <span class="badge">🏆 Badge progress: <span id="storyBadgeHint">—</span></span>
+          </div>
+        </div>
+
+        <div id="storyFeedback" class="toast">Story mode is the dessert course. Stars included.</div>
+      </div>
+    </div>
+
+    <div class="card" id="tab_teacher" style="display:none;">
+      <h2>Teacher Mode (whiteboard)</h2>
+      <div class="meta">Cycles tables evenly. Adjustable speed. Optional answer flash.</div>
+      <div class="hr"></div>
+
+      <div class="row">
+        <div class="chip">
+          <strong>Speed</strong>
+          <select id="teacherSpeed">
+            <option value="2000">Every 2s</option>
+            <option value="3000" selected>Every 3s</option>
+            <option value="5000">Every 5s</option>
+            <option value="8000">Every 8s</option>
+          </select>
+        </div>
+
+        <div class="chip">
+          <strong>Flash answer</strong>
+          <select id="teacherFlash">
+            <option value="no">No</option>
+            <option value="yes">Yes</option>
+          </select>
+        </div>
+
+        <button class="primary" id="teacherStart">Start</button>
+        <button id="teacherStop" disabled>Stop</button>
+        <button id="worksheetBtn">Worksheet</button>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div class="bigQ" id="teacherQ">Ready.</div>
+        <div class="toast" id="teacherNote">Teacher Mode uses the table selection from the Practice tab.</div>
+      </div>
+    </div>
+
+    <div class="card" id="tab_shop" style="display:none;">
+      <h2>Star Shop</h2>
+      <div id="shopLocked" class="toast bad" style="display:none;">
+        Shop is locked. Earn <strong>20 stars</strong> on this profile to unlock it. Earned feels better anyway.
+      </div>
+
+      <div id="shopBody">
+        <div class="row space">
+          <div class="meta">Buy cosmetics and power-ups. Big titles are earned, not bought.</div>
+          <div class="row tight">
+            <span class="badge">⭐ Stars: <span id="shopStars">0</span></span>
+            <button id="equipDefaultsBtn">Equip defaults</button>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <div class="chip">
+            <strong>Category</strong>
+            <select id="shopCat">
+              <option value="themes">Themes</option>
+              <option value="avatars">Avatars</option>
+              <option value="powerups">Power-ups</option>
+              <option value="celebrations">Celebrations</option>
+            </select>
+          </div>
+          <div class="chip">
+            <strong>Equipped</strong>
+            <span id="equippedSummary" class="meta">—</span>
+          </div>
+        </div>
+
+        <div style="margin-top:10px;" class="shopGrid" id="shopGrid"></div>
+      </div>
+    </div>
+
+    <div class="card" id="tab_stats" style="display:none;">
+      <h2>Stats</h2>
+      <div class="meta">Mastery by table, PBs, wobblers, and printable certificates.</div>
+      <div class="hr"></div>
+      <div class="row">
+        <button id="certBtn" class="primary">Print a certificate</button>
+      </div>
+      <div id="statsArea" style="margin-top:10px;"></div>
+    </div>
+
+    <div class="card" id="tab_coach" style="display:none;">
+      <h2>Coach Mode</h2>
+      <div class="meta">Adults only. Password protected.</div>
+
+      <div class="hr"></div>
+
+      <div class="row" id="coachLockRow">
+        <input id="coachPass" type="password" placeholder="Coach password" />
+        <button class="primary" id="coachUnlockBtn">Unlock</button>
+        <span class="meta">Default password: <strong>coach</strong></span>
+      </div>
+
+      <div id="coachBody" style="display:none;">
+        <div class="row">
+          <div class="chip">
+            <strong>Timer lock</strong>
+            <select id="coachTimerLock">
+              <option value="none">No lock</option>
+              <option value="0">Force off</option>
+              <option value="30">Force 30s</option>
+              <option value="60">Force 60s</option>
+            </select>
+          </div>
+          <div class="chip">
+            <strong>Table focus</strong>
+            <select id="coachTableFocus">
+              <option value="none">No force</option>
+            </select>
+          </div>
+          <button id="coachApplyBtn" class="primary">Apply</button>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <button id="coachWorksheetBtn">Worksheet</button>
+          <button id="coachReportBtn">Report</button>
+          <button id="coachCertBtn">Certificate</button>
+          <button id="coachResetBtn" class="danger">Reset profile</button>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="row">
+          <input id="coachNewPass" type="text" placeholder="New coach password" />
+          <button id="coachSavePassBtn">Save password</button>
+          <span class="meta">Stored on this device only.</span>
+        </div>
+
+        <div id="coachOut" class="toast" style="margin-top:10px;">Coach tools unlocked.</div>
+      </div>
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <div class="card" id="sidebarCard">
+      <h2>Quick summary</h2>
+
+      <div class="row space">
+        <span class="badge">⭐ Total: <span id="totalStars">0</span></span>
+        <span class="badge">🏆 Badges: <span id="badgeCount">0</span></span>
+      </div>
+
+      <div class="hr"></div>
+
+      <div class="meta"><strong>Suggested next table</strong></div>
+      <div class="toast" id="suggestNext">—</div>
+
+      <div class="meta" style="margin-top:10px;"><strong>Top wobblers</strong></div>
+      <div class="toast" id="wobblers">—</div>
+
+      <div class="hr"></div>
+
+      <div class="meta"><strong>Banter</strong></div>
+      <div class="toast" id="banterBox">“Ready when you are.”</div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* =========================
+   Storage / model
+   ========================= */
+const APP_KEY = "timestables_v2_1_profiles";
+const DEFAULT_PROFILES = ["Scarlett","Dane","Nicole","Lee"];
+
+function factKey(a,b){ return `${a}|${b}`; }
+function parseFactKey(k){ const [a,b]=k.split("|").map(Number); return {a,b}; }
+function nowTs(){ return Date.now(); }
+function clamp(n, lo, hi){ return Math.max(lo, Math.min(hi, n)); }
+function ukDate(d=new Date()){
+  return d.toLocaleDateString("en-GB", { day:"2-digit", month:"long", year:"numeric" });
+}
+
+function makeFreshProfile(name){
+  return {
+    name,
+    totalStars: 0,
+    inventory: { themes: [], avatars: [], powerups: [], celebrations: [] }, // powerups: [{id,count}]
+    equipped: { theme: null, avatar: null, celebration: null },
+    badges: [],
+    practice: {
+      facts: {}, // fk -> stats
+      table: {}, // table -> {seen,correct}
+      bests: { table:{}, overall:{} }
+    },
+    story: { seen:0, correct:0, wrong:0 },
+    settings: { coachTimerLock:"none", coachTableFocus:"none" }
+  };
+}
+
+function loadApp(){
+  const raw = localStorage.getItem(APP_KEY);
+  if(raw){
+    try{ return JSON.parse(raw); }catch(e){}
+  }
+  const app = { coachPassword:"coach", activeProfile:"Scarlett", profiles:{} };
+  for(const n of DEFAULT_PROFILES) app.profiles[n] = makeFreshProfile(n);
+  saveApp(app);
+  return app;
+}
+function saveApp(app){ localStorage.setItem(APP_KEY, JSON.stringify(app)); }
+
+function ensure(obj, path, fallback){
+  let cur=obj;
+  for(let i=0;i<path.length-1;i++){
+    const k=path[i];
+    if(cur[k]==null || typeof cur[k] !== "object") cur[k] = {};
+    cur = cur[k];
+  }
+  const last = path[path.length-1];
+  if(cur[last]==null) cur[last] = fallback;
+  return cur[last];
+}
+
+let APP = loadApp();
+function activeProfile(){ return APP.profiles[APP.activeProfile]; }
+
+/* =========================
+   Shop catalog (same spirit)
+   ========================= */
+function catalogForProfile(profileName){
+  const commonThemes = [
+    {id:"royalBlue", name:"Royal Blue Classic", cost:0, desc:"Deep royal blue. Lovely.", kind:"theme", unlock:"default"},
+    {id:"galaxy", name:"Galaxy Drift", cost:120, desc:"Space vibes. Cosmic tables.", kind:"theme"},
+    {id:"ocean", name:"Deep Ocean", cost:110, desc:"Calm practice energy.", kind:"theme"},
+    {id:"rainbowPop", name:"Rainbow Pop", cost:140, desc:"Bright and bold. Scarlett-approved.", kind:"theme"},
+  ];
+  const commonCelebrations = [
+    {id:"confetti", name:"Confetti Cannon", cost:0, desc:"Classic burst. Default.", kind:"celebration", unlock:"default"},
+    {id:"rainbowConfetti", name:"Rainbow Confetti", cost:180, desc:"A proper rainbow celebration.", kind:"celebration"},
+    {id:"fireworks", name:"Fireworks Night", cost:180, desc:"Oooh. Aaah.", kind:"celebration"},
+  ];
+  const basePowerups = [
+    {id:"doubleStars10", name:"Golden Round (x2 stars)", cost:55, desc:"Next 10 correct answers earn double stars.", kind:"powerup"},
+    {id:"streakShield", name:"Streak Shield", cost:45, desc:"First mistake won’t break streak (this round).", kind:"powerup"},
+    {id:"slowMoTimer", name:"Slow-Mo Timer", cost:60, desc:"Timed round runs 20% slower (this round).", kind:"powerup"},
+    {id:"rainbowRush", name:"Rainbow Rush", cost:65, desc:"+1 bonus star for each correct answer this round. Yes, really.", kind:"powerup"},
+  ];
+
+  if(profileName==="Scarlett"){
+    return {
+      themes:[...commonThemes,{id:"pianoKeys", name:"Piano Keys", cost:150, desc:"Musical practise vibes.", kind:"theme"}],
+      avatars:[
+        {id:"snuggleSloth", name:"Snuggle Sloth", cost:120, desc:"Slow claps. Big brains.", kind:"avatar"},
+        {id:"pianoPro", name:"Piano Prodigy", cost:130, desc:"Plinky-plonk mastery.", kind:"avatar"},
+      ],
+      powerups:[...basePowerups,{id:"crispyBoost", name:"Crispy Confidence Boost", cost:50, desc:"More confidence facts this round. Crunchy accuracy.", kind:"powerup"}],
+      celebrations: commonCelebrations
+    };
+  }
+  if(profileName==="Dane"){
+    return {
+      themes:[...commonThemes,{id:"blockyWorld", name:"Blocky World", cost:140, desc:"Pixel energy.", kind:"theme"}],
+      avatars:[
+        {id:"pixelKnight", name:"Pixel Knight", cost:130, desc:"Defender of the tables.", kind:"avatar"},
+        {id:"pcBoss", name:"PC Boss", cost:160, desc:"High facts-per-second.", kind:"avatar"},
+      ],
+      powerups:[...basePowerups,{id:"bossFight", name:"Boss Fight Round", cost:65, desc:"+10 stars if you beat a PB this round.", kind:"powerup"}],
+      celebrations: commonCelebrations
+    };
+  }
+  if(profileName==="Nicole"){
+    return {
+      themes:[...commonThemes,{id:"glamGlow", name:"Glam Glow", cost:150, desc:"Sparkle. Shine.", kind:"theme"}],
+      avatars:[
+        {id:"glamGuru", name:"Glam Guru", cost:140, desc:"Flawless sums.", kind:"avatar"},
+        {id:"ralphRanger", name:"Ralph Ranger", cost:150, desc:"Walks, wags, wins.", kind:"avatar"},
+      ],
+      powerups:[...basePowerups,{id:"walkBonus", name:"Walking Bonus", cost:55, desc:"+10 stars if you do a calm (no timer) round with ≥90% accuracy.", kind:"powerup"}],
+      celebrations: commonCelebrations
+    };
+  }
+  // Lee
+  return {
+    themes:[...commonThemes,{id:"northLondon", name:"North London Nights", cost:170, desc:"Red-and-white vibes (subtle).", kind:"theme"}],
+    avatars:[
+      {id:"coachInChief", name:"Coach-in-Chief", cost:130, desc:"Wields worksheets responsibly.", kind:"avatar"},
+      {id:"chocKing", name:"Chocolate King", cost:140, desc:"Cocoa-powered calculation.", kind:"avatar"},
+    ],
+    powerups:[...basePowerups,{id:"halfTimeTalk", name:"Half-time Talk", cost:50, desc:"Confidence facts appear more often after mistakes.", kind:"powerup"}],
+    celebrations: commonCelebrations
+  };
+}
+
+function shopUnlockThreshold(){ return 20; }
+
+/* =========================
+   DOM helpers
+   ========================= */
+const els = (id)=>document.getElementById(id);
+
+const profileSelect = els("profileSelect");
+const dyslexicToggle = els("dyslexicToggle");
+
+const starsNow = els("starsNow");
+const totalStars = els("totalStars");
+const badgeCount = els("badgeCount");
+const suggestNextEl = els("suggestNext");
+const wobblersEl = els("wobblers");
+const banterBox = els("banterBox");
+
+const qText = els("qText");
+const ansInput = els("ansInput");
+const submitBtn = els("submitBtn");
+const startBtn = els("startBtn");
+const stopBtn = els("stopBtn");
+const skipBtn = els("skipBtn");
+const timerDisplay = els("timerDisplay");
+const streakNow = els("streakNow");
+const correctNow = els("correctNow");
+const accNow = els("accNow");
+const roundStarsEl = els("roundStars");
+const pbDisplay = els("pbDisplay");
+const prizeBar = els("prizeBar");
+const prizeText = els("prizeText");
+const feedback = els("feedback");
+
+const tableChecks = els("tableChecks");
+const exceptSel = els("exceptSel");
+const applyExceptBtn = els("applyExceptBtn");
+const allTablesBtn = els("allTablesBtn");
+const noneTablesBtn = els("noneTablesBtn");
+
+const passPlayBtn = els("passPlayBtn");
+
+const powerupPocket = els("powerupPocket");
+const powerupButtons = els("powerupButtons");
+const powerupHint = els("powerupHint");
+
+const overlay = els("overlay");
+const modalBody = els("modalBody");
+
+function openModal(html){
+  modalBody.innerHTML = html;
+  overlay.style.display = "flex";
+}
+function closeModal(){
+  overlay.style.display = "none";
+  modalBody.innerHTML = "";
+}
+overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeModal(); });
+
+function setDyslexicFont(on){
+  document.body.style.fontFamily = on ? "var(--dyslexic)" : "var(--font)";
+}
+
+function populateProfiles(){
+  profileSelect.innerHTML = "";
+  for(const name of Object.keys(APP.profiles)){
+    const opt = document.createElement("option");
+    opt.value = name;
+    opt.textContent = name;
+    profileSelect.appendChild(opt);
+  }
+  profileSelect.value = APP.activeProfile;
+}
+
+function persistSelectedTables(){
+  const p = activeProfile();
+  p._selectedTables = Array.from(selectedTables).sort((a,b)=>a-b);
+  saveApp(APP);
+}
+function loadSelectedTables(){
+  const p = activeProfile();
+  if(Array.isArray(p._selectedTables) && p._selectedTables.length){
+    selectedTables = new Set(p._selectedTables);
+  }else{
+    selectedTables = new Set([3]);
+  }
+}
+
+function setPrizeProgress(){
+  const p = activeProfile();
+  const needed = shopUnlockThreshold();
+  const pct = clamp((p.totalStars/needed)*100, 0, 100);
+  prizeBar.style.width = `${pct}%`;
+  if(p.totalStars < needed){
+    prizeText.textContent = `Shop unlocks at ${needed} ⭐ (you’ve got ${p.totalStars}). Nearly there.`;
+  }else{
+    prizeText.textContent = `Shop unlocked. Spend stars with confidence (and a tiny bit of chaos).`;
+  }
+}
+
+function britishBanter(profile){
+  const name = profile.name;
+  const options = [
+    `Alright, ${name}? Let’s have it.`,
+    `No stress. Calm brain, big stars.`,
+    `Short bursts. Big wins.`,
+    `If the 7s start acting up, we’ll have words.`,
+    `Ready when you are. No rush.`,
+  ];
+  banterBox.textContent = options[Math.floor(Math.random()*options.length)];
+}
+
+/* =========================
+   Tables UI
+   ========================= */
+let selectedTables = new Set([3]);
+
+function buildTableUI(){
+  tableChecks.innerHTML = "";
+  exceptSel.innerHTML = `<option value="none">—</option>`;
+  for(let i=1;i<=12;i++){
+    const chip = document.createElement("label");
+    chip.className = "chip";
+    const cb = document.createElement("input");
+    cb.type = "checkbox";
+    cb.checked = selectedTables.has(i);
+    cb.addEventListener("change", ()=>{
+      if(cb.checked) selectedTables.add(i);
+      else selectedTables.delete(i);
+      persistSelectedTables();
+      updateTopSummary();
+      refreshStoryUnlockedTables();
+    });
+    const txt = document.createElement("span");
+    txt.innerHTML = `<strong>${i}</strong>`;
+    chip.appendChild(cb);
+    chip.appendChild(txt);
+    tableChecks.appendChild(chip);
+
+    const opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = `${i}`;
+    exceptSel.appendChild(opt);
+  }
+}
+
+allTablesBtn.addEventListener("click", ()=>{
+  selectedTables = new Set(Array.from({length:12},(_,i)=>i+1));
+  buildTableUI(); persistSelectedTables(); updateTopSummary(); refreshStoryUnlockedTables();
+});
+noneTablesBtn.addEventListener("click", ()=>{
+  selectedTables = new Set();
+  buildTableUI(); persistSelectedTables(); updateTopSummary(); refreshStoryUnlockedTables();
+});
+applyExceptBtn.addEventListener("click", ()=>{
+  const v = exceptSel.value;
+  if(v==="none") return;
+  const ex = Number(v);
+  selectedTables = new Set(Array.from({length:12},(_,i)=>i+1).filter(n=>n!==ex));
+  buildTableUI(); persistSelectedTables(); updateTopSummary(); refreshStoryUnlockedTables();
+});
+
+function getSelectedTablesArray(){ return Array.from(selectedTables).sort((a,b)=>a-b); }
+
+/* =========================
+   Stats helpers
+   ========================= */
+function factStats(profile, fk){
+  return ensure(profile.practice.facts, [fk], {seen:0, correct:0, wrong:0, lastSeen:0, lastWrongTs:0, avgMs:null});
+}
+function tableStats(profile, t){
+  const k = String(t);
+  return ensure(profile.practice.table, [k], {seen:0, correct:0});
+}
+function masteryForTable(profile, t){
+  const s = tableStats(profile, t);
+  if(s.seen < 10) return null;
+  return s.correct / s.seen;
+}
+function unlockedStoryTables(profile){
+  const out=[];
+  for(let t=1;t<=12;t++){
+    const m = masteryForTable(profile,t);
+    if(m!=null && m>=0.80) out.push(t);
+  }
+  return out;
+}
+function topWobblers(profile, n){
+  const entries = Object.entries(profile.practice.facts);
+  if(!entries.length) return [];
+  const scored = entries.map(([fk,s])=>{
+    const acc = s.seen ? (s.correct/s.seen) : 0;
+    const wobble = (1-acc) * Math.log(1+s.seen);
+    const {a,b}=parseFactKey(fk);
+    return {fk, wobble, label:`${a}×${b}`};
+  }).sort((x,y)=>y.wobble-x.wobble);
+  return scored.slice(0,n);
+}
+function computeSuggestedNextTable(profile){
+  const tables = getSelectedTablesArray();
+  const candidates = tables.length ? tables : Array.from({length:12},(_,i)=>i+1);
+  let bestT=null, bestScore=-Infinity;
+  for(const t of candidates){
+    const s=tableStats(profile,t);
+    if(s.seen<8) continue;
+    const score = 1-(s.correct/s.seen);
+    if(score>bestScore){ bestScore=score; bestT=t; }
+  }
+  return bestT;
+}
+
+function updateTopSummary(){
+  const p=activeProfile();
+  starsNow.textContent = p.totalStars;
+  totalStars.textContent = p.totalStars;
+  badgeCount.textContent = p.badges.length;
+
+  const suggestion = computeSuggestedNextTable(p);
+  suggestNextEl.textContent = suggestion ? `Try the ${suggestion}s next — steady wins.` : `Pick a couple of tables and start. Nice and easy.`;
+
+  const wob = topWobblers(p,3);
+  wobblersEl.textContent = wob.length ? wob.map(x=>x.label).join(" • ") : "None yet. Either you’ve just started, or you’re scarily good.";
+}
+
+/* =========================
+   Tabs
+   ========================= */
+document.querySelectorAll(".tabbtn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const tab = btn.dataset.tab;
+    document.querySelectorAll(".tabbtn").forEach(b=>b.classList.toggle("active", b===btn));
+    ["practice","story","teacher","shop","stats","coach"].forEach(t=>{
+      els("tab_"+t).style.display = (t===tab) ? "block" : "none";
+    });
+    if(tab==="shop") renderShop();
+    if(tab==="stats") renderStats();
+    if(tab==="coach") refreshCoachUI();
+  });
+});
+
+/* =========================
+   Power-ups (inventory + use)
+   ========================= */
+function powerupCount(profile, id){
+  const arr = profile.inventory.powerups || [];
+  const f = arr.find(x=>x.id===id);
+  return f ? f.count : 0;
+}
+function addPowerup(profile, id, add=1){
+  ensure(profile.inventory, ["powerups"], []);
+  const arr = profile.inventory.powerups;
+  const f = arr.find(x=>x.id===id);
+  if(f) f.count += add;
+  else arr.push({id, count:add});
+}
+function usePowerup(profile, id){
+  const arr = profile.inventory.powerups || [];
+  const f = arr.find(x=>x.id===id);
+  if(!f || f.count<=0) return false;
+  f.count -= 1;
+  if(f.count<=0){
+    profile.inventory.powerups = arr.filter(x=>x.id!==id);
+  }
+  return true;
+}
+
+let queuedPowerupId = null; // choose one to apply next round
+
+function renderPowerupsPanel(){
+  const p = activeProfile();
+  const cat = catalogForProfile(p.name);
+  const owned = (p.inventory.powerups || []).map(x=>`${x.id}:${x.count}`);
+  powerupPocket.textContent = owned.length ? owned.map(s=>s.split(":")[0]+"×"+s.split(":")[1]).join(", ") : "None";
+
+  // Show only powerups relevant + owned count + "Use next round"
+  powerupButtons.innerHTML = "";
+  const allP = cat.powerups;
+
+  for(const item of allP){
+    const count = powerupCount(p, item.id);
+    const btn = document.createElement("button");
+    btn.textContent = count>0 ? `Use: ${item.name} (${count})` : `${item.name} (0)`;
+    btn.disabled = (count<=0) || running || passPlay.running;
+    btn.addEventListener("click", ()=>{
+      queuedPowerupId = item.id;
+      setFeedback("good", `Power-up queued: <strong>${item.name}</strong>. Start a round to use it.`);
+    });
+    powerupButtons.appendChild(btn);
+  }
+
+  powerupHint.textContent = (p.totalStars < shopUnlockThreshold())
+    ? "Shop unlocks at 20 stars. Earn a few more and then buy power-ups."
+    : "Buy more power-ups in the Star Shop, then queue one here before a round.";
+}
+
+/* =========================
+   Practice engine (cleaner focus mode)
+   ========================= */
+let running=false;
+let timerLeft=0;
+let timerId=null;
+
+function resetRoundState(){
+  return {
+    startedTs:0,
+    correct:0,
+    attempts:0,
+    streak:0,
+    streakBest:0,
+    starsEarned:0,
+    timed:false,
+    timerSec:0,
+    current:null,
+    retryQueue:[],
+    qCounter:0,
+    powerups:{
+      doubleStarsRemaining:0,
+      streakShield:false,
+      streakShieldUsed:false,
+      slowMoTimer:false,
+      rainbowRush:false,
+      confidenceBoost:false,
+      bossFight:false,
+      walkBonus:false,
+      halfTimeTalk:false
+    },
+    pbBeatenThisRound:false
+  };
+}
+let round = resetRoundState();
+
+function getMode(){
+  const m = els("modeSel").value;
+  if(m==="mixed") return Math.random()<0.5 ? "multiply" : "divide";
+  return m;
+}
+function getTimerSec(){
+  const p = activeProfile();
+  const lock = p.settings?.coachTimerLock ?? "none";
+  if(lock !== "none") return Number(lock);
+  return Number(els("timerSel").value);
+}
+function getForcedTable(){
+  const p = activeProfile();
+  const focus = p.settings?.coachTableFocus ?? "none";
+  if(focus !== "none") return Number(focus);
+  return null;
+}
+function layoutMode(){ return els("layoutSel").value; }
+function countdownVisible(){ return els("countdownVisibleSel").value === "yes"; }
+
+function setPracticeUIState(isRunning){
+  running = isRunning;
+  startBtn.disabled = isRunning || passPlay.running;
+  stopBtn.disabled = !isRunning;
+  skipBtn.disabled = !isRunning;
+  ansInput.disabled = !isRunning;
+  submitBtn.disabled = !isRunning;
+  if(isRunning) ansInput.focus();
+
+  // Focus Mode: cleaner screen
+  document.body.classList.toggle("focus", isRunning);
+}
+
+function updatePracticeHUD(){
+  streakNow.textContent = round.streak;
+  correctNow.textContent = round.correct;
+  const acc = round.attempts ? Math.round((round.correct/round.attempts)*100) : 0;
+  accNow.textContent = `${acc}%`;
+  roundStarsEl.textContent = round.starsEarned;
+
+  const pb = getPBForCurrentSetting();
+  pbDisplay.textContent = pb;
+
+  if(round.timed && countdownVisible()){
+    timerDisplay.textContent = `${timerLeft}s`;
+  }else if(round.timed){
+    timerDisplay.textContent = `Running…`;
+  }else{
+    timerDisplay.textContent = "—";
+  }
+}
+
+function setFeedback(type, html){
+  feedback.classList.remove("good","bad");
+  if(type==="good") feedback.classList.add("good");
+  if(type==="bad") feedback.classList.add("bad");
+  feedback.innerHTML = html;
+}
+
+function chooseFact(profile, mode, tablesArr){
+  // confidence injection (strong facts) to maintain confidence
+  const useConfidence =
+    (round.powerups.confidenceBoost ? Math.random() < 0.33 : Math.random() < 0.18) &&
+    Object.keys(profile.practice.facts).length > 15;
+
+  // spaced retry due?
+  const due = round.retryQueue.find(r=>r.dueAfterQ <= round.qCounter);
+  if(due){
+    round.retryQueue = round.retryQueue.filter(r=>r!==due);
+    return parseFactKey(due.factKey);
+  }
+
+  const forcedTable = getForcedTable();
+  const table = forcedTable ?? tablesArr[Math.floor(Math.random()*tablesArr.length)];
+  const candidateBs = Array.from({length:12},(_,i)=>i+1);
+
+  let best=null, bestScore=-Infinity;
+
+  for(const b of candidateBs){
+    const fk = factKey(table,b);
+    const s = factStats(profile,fk);
+    const acc = s.seen ? (s.correct/s.seen) : 0.55;
+    const recency = s.lastSeen ? Math.min(0.25, (nowTs()-s.lastSeen)/(1000*60*5)) : 0.25;
+    const weakness = 1-acc;
+
+    // subtle weighting
+    let score = (weakness*0.25) + (Math.random()*0.10) + recency*0.10;
+    if(useConfidence){
+      score = (acc*0.25) + (Math.random()*0.10) + recency*0.10;
+    }
+    if(score>bestScore){ bestScore=score; best={a:table,b}; }
+  }
+
+  // subtle table-level bias to weaker tables
+  if(!forcedTable && tablesArr.length>1 && Math.random()<0.35){
+    const weighted = tablesArr.map(t=>{
+      const m = masteryForTable(profile,t);
+      const w = (m==null) ? 0.6 : (1-m);
+      return {t, w: 0.5 + 0.5*w};
+    });
+    const sum = weighted.reduce((a,x)=>a+x.w,0);
+    let r = Math.random()*sum;
+    let chosen = weighted[0].t;
+    for(const x of weighted){ r-=x.w; if(r<=0){ chosen=x.t; break; } }
+    best.a = chosen;
+  }
+
+  return best;
+}
+
+function makeQuestion(profile){
+  const tablesArr = getSelectedTablesArray();
+  if(!tablesArr.length) return null;
+
+  const mode = getMode();
+  const layout = layoutMode();
+
+  const {a,b} = chooseFact(profile, mode, tablesArr);
+  const product = a*b;
+
+  const variants = [];
+  if(mode==="multiply"){
+    variants.push({display:`${a} × ${b}`, answer:product, factKey:factKey(a,b), table:a});
+    if(layout==="mixedLayouts"){
+      variants.push({display:`? × ${b} = ${product}`, answer:a, factKey:factKey(a,b), table:a});
+      variants.push({display:`${a} × ? = ${product}`, answer:b, factKey:factKey(a,b), table:a});
+    }
+  }else{
+    variants.push({display:`${product} ÷ ${a}`, answer:b, factKey:factKey(a,b), table:a});
+    if(layout==="mixedLayouts"){
+      variants.push({display:`${product} ÷ ? = ${b}`, answer:a, factKey:factKey(a,b), table:a});
+      variants.push({display:`? ÷ ${a} = ${b}`, answer:product, factKey:factKey(a,b), table:a});
+    }
+  }
+
+  const chosen = (layout==="plainOnly") ? variants[0] : variants[Math.floor(Math.random()*variants.length)];
+  return {...chosen, mode};
+}
+
+function successBanter(profile){
+  const pool = [
+    `Lovely stuff.`,
+    `Bang on.`,
+    `Correct. Proper answer.`,
+    `That was crisp.`,
+    `Yes! Stars secured.`,
+  ];
+  if(profile.name==="Scarlett"){
+    pool.push(`The sloths are applauding in slow motion.`);
+    pool.push(`That deserves a tiny piano flourish.`);
+    pool.push(`Rainbow levels of correct.`);
+    pool.push(`Crispy performance. Crunchy accuracy.`);
+  }
+  if(profile.name==="Dane"){
+    pool.push(`Critical hit.`);
+    pool.push(`Boss-level answer.`);
+  }
+  if(profile.name==="Nicole"){
+    pool.push(`Flawless.`);
+    pool.push(`Drama-free. Rare.`);
+  }
+  if(profile.name==="Lee"){
+    pool.push(`A proper finish.`);
+    pool.push(`Have an imaginary chocolate. You’ve earned it.`);
+  }
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function wrongBanter(profile, ans){
+  const pool = [
+    `Nearly! Correct answer: <strong>${ans}</strong>. We’ll revisit it later.`,
+    `Close! It’s <strong>${ans}</strong>. Cheeky one.`,
+    `Not this time: <strong>${ans}</strong>. No panic.`,
+  ];
+  if(profile.name==="Scarlett"){
+    pool.push(`Not quite: <strong>${ans}</strong>. The 7s are up to their old tricks.`);
+  }
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function updatePBIfBeaten(profile, table, modeLabel, timerSec, correctNow){
+  const tk=String(table);
+  ensure(profile.practice.bests, ["table", tk], {});
+  ensure(profile.practice.bests.table[tk], [modeLabel], {});
+  const prevT = profile.practice.bests.table[tk][modeLabel][String(timerSec)] ?? 0;
+
+  let beaten=false;
+  if(correctNow>prevT){
+    profile.practice.bests.table[tk][modeLabel][String(timerSec)] = correctNow;
+    beaten=true;
+  }
+
+  ensure(profile.practice.bests, ["overall", modeLabel], {});
+  const prevO = profile.practice.bests.overall[modeLabel][String(timerSec)] ?? 0;
+  if(correctNow>prevO){
+    profile.practice.bests.overall[modeLabel][String(timerSec)] = correctNow;
+    beaten=true;
+  }
+
+  saveApp(APP);
+  return beaten;
+}
+function effectiveModeLabel(){ return els("modeSel").value; }
+function getPBForCurrentSetting(){
+  const p=activeProfile();
+  const timer=getTimerSec();
+  if(timer<=0) return 0;
+  const modeLabel=effectiveModeLabel();
+  const forced=getForcedTable();
+  if(forced){
+    const tk=String(forced);
+    return p.practice.bests?.table?.[tk]?.[modeLabel]?.[String(timer)] ?? 0;
+  }
+  return p.practice.bests?.overall?.[modeLabel]?.[String(timer)] ?? 0;
+}
+
+function applyQueuedPowerup(profile){
+  if(!queuedPowerupId) return;
+  const ok = usePowerup(profile, queuedPowerupId);
+  if(!ok){ queuedPowerupId=null; return; }
+
+  // Apply effects to round
+  switch(queuedPowerupId){
+    case "doubleStars10": round.powerups.doubleStarsRemaining = 10; break;
+    case "streakShield": round.powerups.streakShield = true; break;
+    case "slowMoTimer": round.powerups.slowMoTimer = true; break;
+    case "rainbowRush": round.powerups.rainbowRush = true; break;
+    case "crispyBoost": round.powerups.confidenceBoost = true; break;
+    case "bossFight": round.powerups.bossFight = true; break;
+    case "walkBonus": round.powerups.walkBonus = true; break;
+    case "halfTimeTalk": round.powerups.halfTimeTalk = true; round.powerups.confidenceBoost = true; break;
+  }
+
+  setFeedback("good", `Power-up used: <strong>${queuedPowerupId}</strong>. Right then.`);
+  queuedPowerupId = null;
+  saveApp(APP);
+  renderPowerupsPanel();
+  updateTopSummary();
+}
+
+function startPractice(){
+  const tablesArr = getSelectedTablesArray();
+  if(!tablesArr.length){ alert("Please select at least one table."); return; }
+
+  round = resetRoundState();
+  round.startedTs = nowTs();
+  round.timerSec = getTimerSec();
+  round.timed = round.timerSec > 0;
+
+  const profile = activeProfile();
+
+  // Apply queued power-up for this round
+  applyQueuedPowerup(profile);
+
+  setPracticeUIState(true);
+  britishBanter(profile);
+
+  // Timer
+  if(round.timed){
+    timerLeft = round.timerSec;
+    if(timerId) clearInterval(timerId);
+    const tickMs = (round.powerups.slowMoTimer ? 1200 : 1000);
+    timerId = setInterval(()=>{
+      timerLeft--;
+      updatePracticeHUD();
+      if(timerLeft <= 0){
+        stopPractice(true);
+      }
+    }, tickMs);
+  }else{
+    timerLeft=0;
+    if(timerId) clearInterval(timerId);
+  }
+
+  setFeedback("", `Round started. Go on then — show the tables who’s boss.`);
+  nextPracticeQuestion();
+}
+
+function stopPractice(timeUp=false){
+  if(timerId) clearInterval(timerId);
+  timerId=null;
+
+  setPracticeUIState(false);
+
+  const profile=activeProfile();
+  const acc = round.attempts ? (round.correct/round.attempts) : 0;
+
+  // ≥90% accuracy bonus
+  if(round.attempts>=10 && acc>=0.90){
+    round.starsEarned += 5;
+  }
+  // Walk Bonus power-up (Nicole): calm mode + high accuracy
+  if(round.powerups.walkBonus && !round.timed && round.attempts>=10 && acc>=0.90){
+    round.starsEarned += 10;
+  }
+
+  // Apply stars
+  profile.totalStars += round.starsEarned;
+  saveApp(APP);
+
+  setPrizeProgress();
+  updateTopSummary();
+  refreshStoryUnlockedTables();
+  refreshShopLockUI();
+  renderPowerupsPanel();
+
+  const accPct = Math.round(acc*100);
+  const bonusBits = [];
+  if(round.attempts>=10 && acc>=0.90) bonusBits.push("+5 ⭐ for ≥90% accuracy");
+  if(round.powerups.walkBonus && !round.timed && round.attempts>=10 && acc>=0.90) bonusBits.push("+10 ⭐ walking bonus");
+  const bonusTxt = bonusBits.length ? ` (${bonusBits.join(", ")})` : "";
+
+  if(timeUp && round.timed){
+    setFeedback("good", `Time! Correct: <strong>${round.correct}</strong>. Accuracy: <strong>${accPct}%</strong>. Stars: <strong>${round.starsEarned}</strong>${bonusTxt}.`);
+  }else{
+    setFeedback("", `Round ended. Correct: <strong>${round.correct}</strong>. Accuracy: <strong>${accPct}%</strong>. Stars: <strong>${round.starsEarned}</strong>${bonusTxt}.`);
+  }
+
+  // If this was part of Pass&Play, advance turn
+  if(passPlay.running){
+    passPlay.finishTurn(round.correct, round.starsEarned, accPct);
+  }
+}
+
+function nextPracticeQuestion(){
+  const profile=activeProfile();
+  round.qCounter++;
+
+  const q = makeQuestion(profile);
+  if(!q){
+    qText.textContent = "Select some tables first.";
+    return;
+  }
+  round.current = q;
+  qText.textContent = q.display;
+  ansInput.value="";
+  ansInput.focus();
+
+  // mark seen
+  const fs=factStats(profile,q.factKey);
+  fs.seen += 1;
+  fs.lastSeen = nowTs();
+
+  const ts=tableStats(profile,q.table);
+  ts.seen += 1;
+
+  saveApp(APP);
+  updatePracticeHUD();
+  updateTopSummary();
+  setPrizeProgress();
+}
+
+function onPracticeAnswerSubmit(){
+  if(!running || !round.current) return;
+  const profile=activeProfile();
+  const user=Number(ansInput.value);
+  const q=round.current;
+  const correct=(user===q.answer);
+
+  round.attempts += 1;
+
+  const fs=factStats(profile,q.factKey);
+  const ts=tableStats(profile,q.table);
+
+  // response time
+  const rt = nowTs()-fs.lastSeen;
+  if(Number.isFinite(rt) && rt>20){
+    fs.avgMs = (fs.avgMs==null) ? rt : Math.round(fs.avgMs*0.85 + rt*0.15);
+  }
+
+  if(correct){
+    round.correct += 1;
+    fs.correct += 1;
+    ts.correct += 1;
+
+    let earned = 1;
+    if(round.powerups.doubleStarsRemaining>0){
+      earned *= 2;
+      round.powerups.doubleStarsRemaining--;
+    }
+    if(round.powerups.rainbowRush){
+      earned += 1; // +1 per correct
+    }
+    round.starsEarned += earned;
+
+    round.streak += 1;
+    round.streakBest = Math.max(round.streakBest, round.streak);
+
+    if(round.streak>0 && (round.streak%5===0)){
+      round.starsEarned += 3;
+      setFeedback("good", `Streak of <strong>${round.streak}</strong>! +3 ⭐. Very dangerous.`);
+    }else{
+      setFeedback("good", successBanter(profile));
+    }
+
+    // PB detection (timed)
+    if(round.timed){
+      const beaten = updatePBIfBeaten(profile, q.table, effectiveModeLabel(), round.timerSec, round.correct);
+      if(beaten){
+        // dramatic PB + rainbow confetti
+        round.starsEarned += 10;
+        round.pbBeatenThisRound = true;
+        triggerConfetti("dramatic", true);
+        setFeedback("good", `<strong>NEW PERSONAL BEST!</strong> +10 ⭐. Proper scenes. Absolute rainbow chaos.`);
+        // Dane "bossFight": extra reward only once per round
+        if(round.powerups.bossFight){
+          round.starsEarned += 10;
+          round.powerups.bossFight = false;
+          setFeedback("good", `<strong>PB + Boss Fight bonus!</strong> +20 ⭐ total. Gamer energy achieved.`);
+        }
+      }
+    }
+
+  }else{
+    fs.wrong += 1;
+    fs.lastWrongTs = nowTs();
+
+    if(round.powerups.streakShield && !round.powerups.streakShieldUsed){
+      round.powerups.streakShieldUsed = true;
+      setFeedback("bad", `Not quite. Correct: <strong>${q.answer}</strong>. Streak Shield saved you. Cheeky.`);
+    }else{
+      round.streak = 0;
+      setFeedback("bad", wrongBanter(profile, q.answer));
+    }
+
+    // schedule retry later (5–10 Qs)
+    const delay = 5 + Math.floor(Math.random()*6);
+    round.retryQueue.push({factKey:q.factKey, dueAfterQ: round.qCounter+delay});
+  }
+
+  saveApp(APP);
+  updatePracticeHUD();
+  updateTopSummary();
+  setPrizeProgress();
+
+  nextPracticeQuestion();
+}
+
+/* =========================
+   Story mode
+   ========================= */
+const storyTableSel=els("storyTableSel");
+const storyStartBtn=els("storyStartBtn");
+const storyStopBtn=els("storyStopBtn");
+const storyText=els("storyText");
+const storyAns=els("storyAns");
+const storySubmitBtn=els("storySubmitBtn");
+const storyStarsEl=els("storyStars");
+const storyCorrectEl=els("storyCorrect");
+const storyAccEl=els("storyAcc");
+const storyFeedback=els("storyFeedback");
+const storyBadgeHint=els("storyBadgeHint");
+
+let storyRunning=false;
+let storyState=null;
+
+function refreshStoryUnlockedTables(){
+  const p=activeProfile();
+  const unlocked=unlockedStoryTables(p);
+  storyTableSel.innerHTML="";
+  if(!unlocked.length){
+    const opt=document.createElement("option");
+    opt.value="none";
+    opt.textContent="None yet";
+    storyTableSel.appendChild(opt);
+    storyText.textContent="Unlock a table to 80% mastery to begin.";
+    storyStartBtn.disabled=true;
+  }else{
+    for(const t of unlocked){
+      const opt=document.createElement("option");
+      opt.value=String(t);
+      opt.textContent=`${t}s unlocked`;
+      storyTableSel.appendChild(opt);
+    }
+    storyStartBtn.disabled=false;
+  }
+}
+
+function storyMakeProblem(table){
+  const b = 2 + Math.floor(Math.random()*11);
+  const product = table*b;
+  const templates = [
+    ()=>({ text:`There are ${b} bags with ${table} sweets in each. How many sweets altogether?`, ans: product }),
+    ()=>({ text:`A piano practice chart has ${b} days. ${table} minutes each day. Total minutes?`, ans: product }),
+    ()=>({ text:`Coral brings ${b} toys. If you add ${table} more each time, total toys?`, ans: product }),
+    ()=>({ text:`You have ${product} crispy onions to share equally into groups of ${table}. How many in each group?`, ans: b }),
+    ()=>({ text:`Ralph walks ${table} minutes, repeated ${b} times. Total walking minutes?`, ans: product }),
+  ];
+  return templates[Math.floor(Math.random()*templates.length)]();
+}
+
+function updateStoryHUD(){
+  storyStarsEl.textContent = storyState?.stars ?? 0;
+  storyCorrectEl.textContent = storyState?.correct ?? 0;
+  const acc = storyState?.attempts ? Math.round((storyState.correct/storyState.attempts)*100) : 0;
+  storyAccEl.textContent = `${acc}%`;
+  const totalCorrect = activeProfile().story.correct + (storyState?.correct ?? 0);
+  storyBadgeHint.textContent = totalCorrect >= 50 ? "🏅 Story Star (50 correct)" : `${totalCorrect}/50 to Story Star badge`;
+}
+
+function nextStory(){
+  const table=Number(storyTableSel.value);
+  const prob=storyMakeProblem(table);
+  storyState.current=prob;
+  storyText.textContent=prob.text;
+  storyAns.value="";
+  storyAns.focus();
+}
+function storyStart(){
+  const p=activeProfile();
+  const unlocked=unlockedStoryTables(p);
+  if(!unlocked.length) return;
+
+  storyRunning=true;
+  storyState={ correct:0, attempts:0, stars:0, table:Number(storyTableSel.value), current:null };
+  storyStartBtn.disabled=true;
+  storyStopBtn.disabled=false;
+  storyAns.disabled=false;
+  storySubmitBtn.disabled=false;
+
+  storyFeedback.classList.remove("good","bad");
+  storyFeedback.textContent="Story Challenge started. Big brain time.";
+  nextStory();
+  updateStoryHUD();
+}
+function storyStop(){
+  storyRunning=false;
+  storyStartBtn.disabled=false;
+  storyStopBtn.disabled=true;
+  storyAns.disabled=true;
+  storySubmitBtn.disabled=true;
+
+  const p=activeProfile();
+  p.totalStars += storyState.stars;
+  p.story.seen += storyState.attempts;
+  p.story.correct += storyState.correct;
+  p.story.wrong += (storyState.attempts - storyState.correct);
+
+  saveApp(APP);
+  setPrizeProgress();
+  updateTopSummary();
+  refreshShopLockUI();
+  renderPowerupsPanel();
+
+  storyText.textContent = `Story ended. Correct: ${storyState.correct}. Stars earned: ${storyState.stars}.`;
+}
+function storySubmit(){
+  if(!storyRunning || !storyState?.current) return;
+  const user=Number(storyAns.value);
+  storyState.attempts += 1;
+
+  if(user === storyState.current.ans){
+    storyState.correct += 1;
+    storyState.stars += 3;
+    const acc = storyState.correct/storyState.attempts;
+    if(storyState.attempts>=5 && acc>=0.9 && (storyState.correct%5===0)){
+      storyState.stars += 5;
+      storyFeedback.classList.add("good");
+      storyFeedback.innerHTML = `Absolutely smashing. +5 ⭐ bonus.`;
+      triggerConfetti("light", true);
+    }else{
+      storyFeedback.classList.remove("bad");
+      storyFeedback.classList.add("good");
+      storyFeedback.innerHTML = `Correct! +3 ⭐.`;
+    }
+  }else{
+    storyFeedback.classList.remove("good");
+    storyFeedback.classList.add("bad");
+    storyFeedback.innerHTML = `Not quite — it’s <strong>${storyState.current.ans}</strong>.`;
+  }
+
+  updateStoryHUD();
+  nextStory();
+}
+
+/* =========================
+   Teacher mode
+   ========================= */
+const teacherStartBtn=els("teacherStart");
+const teacherStopBtn=els("teacherStop");
+const teacherQ=els("teacherQ");
+const teacherSpeed=els("teacherSpeed");
+const teacherFlash=els("teacherFlash");
+let teacherTimer=null;
+let teacherSeq=[];
+let teacherIdx=0;
+
+function buildTeacherSequence(){
+  const tables=getSelectedTablesArray();
+  if(!tables.length) return [];
+  const seq=[];
+  for(const t of tables){
+    for(let b=1;b<=12;b++) seq.push({t,b});
+  }
+  return seq;
+}
+function teacherTick(){
+  if(!teacherSeq.length) return;
+  const {t,b}=teacherSeq[teacherIdx];
+  teacherIdx=(teacherIdx+1)%teacherSeq.length;
+  const display=`${t} × ${b}`;
+  const ans=t*b;
+  teacherQ.textContent=display;
+
+  if(teacherFlash.value==="yes"){
+    setTimeout(()=>{
+      teacherQ.textContent=`${display} = ${ans}`;
+      setTimeout(()=>{ if(teacherTimer) teacherQ.textContent=display; }, 650);
+    }, Math.max(500, Number(teacherSpeed.value)-900));
+  }
+}
+function teacherStart(){
+  if(!getSelectedTablesArray().length){
+    teacherQ.textContent="Select tables in Practice first.";
+    return;
+  }
+  teacherSeq=buildTeacherSequence();
+  teacherIdx=0;
+  teacherStartBtn.disabled=true;
+  teacherStopBtn.disabled=false;
+  teacherTick();
+  if(teacherTimer) clearInterval(teacherTimer);
+  teacherTimer=setInterval(teacherTick, Number(teacherSpeed.value));
+}
+function teacherStop(){
+  if(teacherTimer) clearInterval(teacherTimer);
+  teacherTimer=null;
+  teacherStartBtn.disabled=false;
+  teacherStopBtn.disabled=true;
+  teacherQ.textContent="Stopped.";
+}
+
+/* =========================
+   Worksheet + Certificates
+   ========================= */
+function generateWorksheetData(kind){
+  const tables=getSelectedTablesArray();
+  if(!tables.length){
+    alert("Select some tables first.");
+    return null;
+  }
+  const n=24;
+  const out=[];
+  for(let i=0;i<n;i++){
+    const t=tables[i%tables.length];
+    const b=1+Math.floor(Math.random()*12);
+    if(kind==="mixed"){
+      if(i%2===0) out.push({q:`${t} × ${b} =`, a:t*b});
+      else out.push({q:`${t*b} ÷ ${t} =`, a:b});
+    }else if(kind==="divide"){
+      out.push({q:`${t*b} ÷ ${t} =`, a:b});
+    }else{
+      out.push({q:`${t} × ${b} =`, a:t*b});
+    }
+  }
+  return out;
+}
+function openWorksheetPrintWindow(){
+  const modeSetting=els("modeSel").value;
+  const kind=modeSetting==="mixed"?"mixed":modeSetting;
+  const data=generateWorksheetData(kind);
+  if(!data) return;
+  const profile=activeProfile().name;
+  const tables=getSelectedTablesArray().join(", ");
+  const html = `
+  <!doctype html><html><head><meta charset="utf-8"/>
+  <title>Worksheet</title>
+  <style>
+    body{font-family:Arial,sans-serif;margin:26px}
+    h1{margin:0 0 6px;font-size:18px}
+    .meta{color:#333;font-size:12px;margin-bottom:14px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+    .q{font-size:16px}
+    .ans{color:#666;font-size:13px;margin-top:18px;page-break-before:always}
+    .ansGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px 30px}
+    @media print{.noPrint{display:none}}
+    button{padding:8px 10px;border-radius:10px;border:1px solid #ccc;background:#eee;cursor:pointer}
+  </style></head><body>
+    <div class="noPrint"><button onclick="window.print()">Print</button></div>
+    <h1>Times Tables Worksheet</h1>
+    <div class="meta">Profile: <strong>${profile}</strong> • Tables: <strong>${tables}</strong> • Mode: <strong>${kind}</strong></div>
+    <div class="grid">${data.map((x,i)=>`<div class="q">${i+1}. ${x.q} ______</div>`).join("")}</div>
+    <div class="ans"><h2 style="font-size:16px;margin:0 0 8px;">Answers</h2>
+      <div class="ansGrid">${data.map((x,i)=>`<div>${i+1}. ${x.a}</div>`).join("")}</div>
+    </div>
+  </body></html>`;
+  const w=window.open("","_blank");
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+function openCertificateWizard(){
+  const p=activeProfile();
+  const unlocked=unlockedStoryTables(p);
+  const tables = Array.from({length:12},(_,i)=>i+1).map(t=>{
+    const m=masteryForTable(p,t);
+    return {t, pct: m==null?null:Math.round(m*100)};
+  });
+
+  openModal(`
+    <h3>Print a certificate</h3>
+    <div class="meta">Signed by <strong>Professor Robinson</strong>. Suitable for the fridge, the wall, or gentle bragging rights.</div>
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="chip">
+        <strong>Recipient</strong>
+        <select id="certName">
+          ${Object.keys(APP.profiles).map(n=>`<option value="${n}" ${n===APP.activeProfile?"selected":""}>${n}</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="chip">
+        <strong>Type</strong>
+        <select id="certType">
+          <option value="mastery">Table Mastery</option>
+          <option value="stars">Star Milestone</option>
+          <option value="pb">Personal Best</option>
+        </select>
+      </div>
+
+      <div class="chip" id="certTableWrap">
+        <strong>Table</strong>
+        <select id="certTable">
+          ${tables.map(x=>`<option value="${x.t}">${x.t}s (${x.pct==null?"—":x.pct+"%"} mastery)</option>`).join("")}
+        </select>
+      </div>
+
+      <div class="chip" id="certStarsWrap" style="display:none;">
+        <strong>Milestone</strong>
+        <select id="certStars">
+          <option value="50">50 stars</option>
+          <option value="100">100 stars</option>
+          <option value="250">250 stars</option>
+          <option value="500">500 stars</option>
+          <option value="1000">1000 stars</option>
+        </select>
+      </div>
+
+      <button class="primary" id="certPrint">Print</button>
+      <button id="certClose">Close</button>
+    </div>
+
+    <div class="toast" style="margin-top:12px;">
+      Tip: “Table Mastery” looks best once mastery is comfortably above 80%. But honestly, effort counts too.
+    </div>
+  `);
+
+  // wire modal controls
+  setTimeout(()=>{
+    const certType = document.getElementById("certType");
+    const tableWrap = document.getElementById("certTableWrap");
+    const starsWrap = document.getElementById("certStarsWrap");
+
+    certType.addEventListener("change", ()=>{
+      const v = certType.value;
+      tableWrap.style.display = (v==="mastery") ? "flex" : (v==="pb" ? "flex" : "none");
+      starsWrap.style.display = (v==="stars") ? "flex" : "none";
+    });
+
+    document.getElementById("certClose").addEventListener("click", closeModal);
+    document.getElementById("certPrint").addEventListener("click", ()=>{
+      const who = document.getElementById("certName").value;
+      const type = document.getElementById("certType").value;
+      const table = document.getElementById("certTable").value;
+      const stars = document.getElementById("certStars").value;
+
+      let title="", subtitle="";
+      if(type==="mastery"){
+        title = `Certificate of Table Mastery`;
+        subtitle = `Awarded for excellent progress on the ${table} times table.`;
+      }else if(type==="stars"){
+        title = `Certificate of Star Brilliance`;
+        subtitle = `Awarded for reaching ${stars} stars with proper grit and sparkle.`;
+      }else{
+        title = `Certificate of Personal Best`;
+        subtitle = `Awarded for setting a new Personal Best (tables beware).`;
+      }
+
+      printCertificate(who, title, subtitle);
+    });
+  }, 10);
+}
+
+function printCertificate(name, title, subtitle){
+  const html = `
+  <!doctype html><html><head><meta charset="utf-8"/>
+  <title>Certificate</title>
+  <style>
+    body{margin:0;background:#fff;font-family:Arial,sans-serif}
+    .page{padding:42px}
+    .frame{border:6px solid #2b63c9;border-radius:18px;padding:34px}
+    h1{margin:0 0 10px;font-size:28px}
+    h2{margin:0 0 24px;font-size:22px}
+    .name{font-size:34px;font-weight:900;margin:18px 0}
+    .sub{font-size:16px;color:#333;line-height:1.35;margin-bottom:26px}
+    .sig{display:flex;justify-content:space-between;align-items:flex-end;margin-top:40px}
+    .line{border-top:2px solid #000;width:260px}
+    .small{font-size:12px;color:#333}
+    @media print{ .noPrint{display:none} }
+    button{margin:16px 0 0 42px;padding:8px 12px;border-radius:10px;border:1px solid #ccc;background:#eee;cursor:pointer}
+  </style></head><body>
+    <div class="noPrint"><button onclick="window.print()">Print</button></div>
+    <div class="page">
+      <div class="frame">
+        <h1>${title}</h1>
+        <div class="sub">${subtitle}</div>
+        <div class="name">${name}</div>
+        <div class="sub">Date: <strong>${ukDate()}</strong></div>
+
+        <div class="sig">
+          <div>
+            <div class="line"></div>
+            <div class="small"><strong>Professor Robinson</strong></div>
+          </div>
+          <div class="small">Official Seal: ⭐⭐⭐</div>
+        </div>
+      </div>
+    </div>
+  </body></html>`;
+  const w=window.open("","_blank");
+  w.document.open(); w.document.write(html); w.document.close();
+}
+
+/* =========================
+   Pass & Play multiplayer
+   ========================= */
+const passPlay = {
+  running: false,
+  players: [],
+  idx: 0,
+  timerSec: 30,
+  results: [], // {name, correct, stars, acc}
+  originalProfile: null,
+
+  start(players, timerSec){
+    this.running = true;
+    this.players = players;
+    this.idx = 0;
+    this.timerSec = timerSec;
+    this.results = [];
+    this.originalProfile = APP.activeProfile;
+
+    // Force timer for fairness
+    const p = activeProfile();
+    // Use coach lock temporarily for the session (local variable; we won't persist locks)
+    openModal(`
+      <h3>Pass &amp; Play started</h3>
+      <div class="meta">Each player gets <strong>${timerSec}s</strong>. Hand the device over when told. No sneaky practising while it’s “someone else’s turn”.</div>
+      <div class="hr"></div>
+      <button class="primary" id="ppGo">Start Player 1</button>
+      <button id="ppCancel">Cancel</button>
+    `);
+    setTimeout(()=>{
+      document.getElementById("ppCancel").onclick = ()=>{ this.stop(true); closeModal(); };
+      document.getElementById("ppGo").onclick = ()=>{ closeModal(); this.beginTurn(); };
+    },10);
+  },
+
+  beginTurn(){
+    const name = this.players[this.idx];
+    APP.activeProfile = name;
+    saveApp(APP);
+
+    // Refresh UI for that player
+    populateProfiles();
+    loadSelectedTables();
+    buildTableUI();
+    refreshStoryUnlockedTables();
+    refreshShopLockUI();
+    updateTopSummary();
+    setPrizeProgress();
+    renderPowerupsPanel();
+
+    // Force timer UI selection (non-persistent)
+    els("timerSel").value = String(this.timerSec);
+
+    openModal(`
+      <h3>${name}'s turn</h3>
+      <div class="meta">Ready? Then press Start. (Timed rounds count correct answers only.)</div>
+      <div class="hr"></div>
+      <button class="primary" id="ppStart">Start now</button>
+      <button id="ppStop">End Pass &amp; Play</button>
+    `);
+    setTimeout(()=>{
+      document.getElementById("ppStart").onclick = ()=>{
+        closeModal();
+        // start round
+        startPractice();
+      };
+      document.getElementById("ppStop").onclick = ()=>{
+        closeModal();
+        this.stop(false);
+      };
+    },10);
+  },
+
+  finishTurn(correct, stars, accPct){
+    const name = APP.activeProfile;
+    this.results.push({name, correct, stars, acc: accPct});
+
+    // next player?
+    this.idx++;
+    if(this.idx >= this.players.length){
+      // end
+      this.endSession();
+      return;
+    }
+
+    // handover screen
+    const next = this.players[this.idx];
+    openModal(`
+      <h3>Hand over time</h3>
+      <div class="meta"><strong>${name}</strong> finished with <strong>${correct}</strong> correct.</div>
+      <div class="hr"></div>
+      <div class="toast">Pass the device to <strong>${next}</strong>. No button mashing until it’s your turn, cheers.</div>
+      <div class="row" style="margin-top:12px;">
+        <button class="primary" id="ppNext">Next player</button>
+        <button id="ppEnd">End session</button>
+      </div>
+    `);
+    setTimeout(()=>{
+      document.getElementById("ppNext").onclick = ()=>{ closeModal(); this.beginTurn(); };
+      document.getElementById("ppEnd").onclick = ()=>{ closeModal(); this.stop(false); };
+    },10);
+  },
+
+  endSession(){
+    // scoreboard
+    const sorted = [...this.results].sort((a,b)=>b.correct-a.correct);
+    const rows = sorted.map((r,i)=>`
+      <div class="chip"><strong>${i+1}. ${r.name}</strong> <span class="meta">${r.correct} correct • ${r.acc}% • ${r.stars} ⭐</span></div>
+    `).join("");
+
+    openModal(`
+      <h3>Pass &amp; Play results</h3>
+      <div class="meta">Congratulations to everyone, and condolences to the tables.</div>
+      <div class="hr"></div>
+      <div style="display:grid;gap:8px;">${rows}</div>
+      <div class="hr"></div>
+      <div class="row">
+        <button class="primary" id="ppDone">Done</button>
+        <button id="ppCertWinner">Certificate for winner</button>
+      </div>
+    `);
+    setTimeout(()=>{
+      document.getElementById("ppDone").onclick = ()=>{ closeModal(); this.stop(false); };
+      document.getElementById("ppCertWinner").onclick = ()=>{
+        const winner = sorted[0]?.name || this.players[0];
+        closeModal();
+        printCertificate(winner, "Certificate of Pass & Play Victory", "Awarded for heroic timed tablework and excellent competitive spirit.");
+        this.stop(false);
+      };
+    },10);
+  },
+
+  stop(cancelled){
+    this.running = false;
+    // restore original profile
+    if(this.originalProfile){
+      APP.activeProfile = this.originalProfile;
+      saveApp(APP);
+    }
+    populateProfiles();
+    loadSelectedTables();
+    buildTableUI();
+    refreshStoryUnlockedTables();
+    refreshShopLockUI();
+    updateTopSummary();
+    setPrizeProgress();
+    renderPowerupsPanel();
+  }
+};
+
+passPlayBtn.addEventListener("click", ()=>{
+  const options = Object.keys(APP.profiles);
+  openModal(`
+    <h3>Pass &amp; Play</h3>
+    <div class="meta">Pick players (2–4) and a timer. Everyone gets the same rules. Very civilised.</div>
+    <div class="hr"></div>
+
+    <div class="row">
+      <div class="chip">
+        <strong>Timer</strong>
+        <select id="ppTimer">
+          <option value="30" selected>30 seconds</option>
+          <option value="60">60 seconds</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="hr"></div>
+
+    <div class="meta"><strong>Players</strong></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;">
+      ${options.map(n=>`
+        <label class="chip">
+          <input type="checkbox" class="ppPlayer" value="${n}" ${["Scarlett","Dane"].includes(n)?"checked":""}/>
+          <span><strong>${n}</strong></span>
+        </label>
+      `).join("")}
+    </div>
+
+    <div class="hr"></div>
+    <div class="row">
+      <button class="primary" id="ppStartBtn">Start</button>
+      <button id="ppCloseBtn">Close</button>
+    </div>
+  `);
+
+  setTimeout(()=>{
+    document.getElementById("ppCloseBtn").onclick = closeModal;
+    document.getElementById("ppStartBtn").onclick = ()=>{
+      const timer = Number(document.getElementById("ppTimer").value);
+      const players = Array.from(document.querySelectorAll(".ppPlayer"))
+        .filter(x=>x.checked)
+        .map(x=>x.value);
+      if(players.length < 2){
+        alert("Pick at least two players.");
+        return;
+      }
+      if(players.length > 4){
+        alert("Max four players (otherwise it turns into a queue).");
+        return;
+      }
+      closeModal();
+      passPlay.start(players, timer);
+    };
+  },10);
+});
+
+/* =========================
+   Shop
+   ========================= */
+const shopTabBtn=els("shopTabBtn");
+const shopLockedEl=els("shopLocked");
+const shopBody=els("shopBody");
+const shopGrid=els("shopGrid");
+const shopCat=els("shopCat");
+const shopStars=els("shopStars");
+const equippedSummary=els("equippedSummary");
+const equipDefaultsBtn=els("equipDefaultsBtn");
+
+function refreshShopLockUI(){
+  const p=activeProfile();
+  const unlocked = p.totalStars >= shopUnlockThreshold();
+  shopLockedEl.style.display = unlocked ? "none" : "block";
+  shopBody.style.display = unlocked ? "block" : "none";
+}
+
+function isOwned(profile, item){
+  if(item.cost===0 && item.unlock==="default") return true;
+  if(item.kind==="powerup") return false;
+  return profile.inventory[item.kind+"s"]?.includes(item.id);
+}
+
+function equipItem(profile, item){
+  if(item.kind==="theme") profile.equipped.theme=item.name;
+  if(item.kind==="avatar") profile.equipped.avatar=item.name;
+  if(item.kind==="celebration") profile.equipped.celebration=item.name;
+}
+
+function handleShopPurchase(item){
+  const p=activeProfile();
+  if(p.totalStars < shopUnlockThreshold()){
+    alert("Shop locked. Earn 20 stars first.");
+    return;
+  }
+  if(item.cost===0){
+    if(item.kind==="powerup"){
+      addPowerup(p,item.id,1);
+    }else{
+      if(!p.inventory[item.kind+"s"].includes(item.id)) p.inventory[item.kind+"s"].push(item.id);
+      equipItem(p,item);
+    }
+    saveApp(APP);
+    renderShop();
+    renderPowerupsPanel();
+    updateTopSummary();
+    return;
+  }
+  if(p.totalStars < item.cost){
+    alert("Not enough stars. Quick burst time.");
+    return;
+  }
+  p.totalStars -= item.cost;
+  if(item.kind==="powerup"){
+    addPowerup(p,item.id,1);
+  }else{
+    ensure(p.inventory, [item.kind+"s"], []);
+    if(!p.inventory[item.kind+"s"].includes(item.id)) p.inventory[item.kind+"s"].push(item.id);
+  }
+  saveApp(APP);
+  renderShop();
+  renderPowerupsPanel();
+  updateTopSummary();
+  setPrizeProgress();
+}
+
+function renderShop(){
+  refreshShopLockUI();
+  const p=activeProfile();
+  shopStars.textContent=p.totalStars;
+
+  const catKey = shopCat.value;
+  const catItems = catalogForProfile(p.name)[catKey];
+
+  equippedSummary.textContent = `Theme: ${p.equipped.theme ?? "Royal Blue"} • Avatar: ${p.equipped.avatar ?? "—"} • Celebration: ${p.equipped.celebration ?? "Confetti"}`;
+
+  shopGrid.innerHTML="";
+  for(const item of catItems){
+    const owned=isOwned(p,item);
+    const canAfford = p.totalStars >= item.cost;
+
+    const div=document.createElement("div");
+    div.className="shopItem";
+    div.innerHTML = `
+      <div class="title"><span>${item.name}</span><span>⭐ ${item.cost}</span></div>
+      <div class="desc">${item.desc}</div>
+    `;
+    const btnRow=document.createElement("div");
+    btnRow.className="row";
+
+    const buy=document.createElement("button");
+    if(item.cost===0 && item.unlock==="default") buy.textContent = "Owned";
+    else if(item.kind==="powerup") buy.textContent = (powerupCount(p,item.id)>0) ? "Buy another" : "Buy";
+    else buy.textContent = owned ? "Owned" : "Buy";
+    buy.disabled = (item.kind!=="powerup" && owned) || (item.cost>0 && !canAfford);
+    buy.onclick = ()=>handleShopPurchase(item);
+
+    btnRow.appendChild(buy);
+
+    if(item.kind!=="powerup"){
+      const equip=document.createElement("button");
+      equip.textContent="Equip";
+      equip.disabled = !owned && !(item.cost===0);
+      equip.onclick = ()=>{
+        if(!isOwned(p,item) && item.cost!==0) return;
+        equipItem(p,item);
+        saveApp(APP);
+        renderShop();
+      };
+      btnRow.appendChild(equip);
+    }else{
+      const tag=document.createElement("div");
+      tag.className="meta";
+      tag.textContent = `In pocket: ${powerupCount(p,item.id)}`;
+      div.appendChild(tag);
+    }
+
+    div.appendChild(btnRow);
+    shopGrid.appendChild(div);
+  }
+}
+shopCat.addEventListener("change", renderShop);
+equipDefaultsBtn.addEventListener("click", ()=>{
+  const p=activeProfile();
+  p.equipped.theme="Royal Blue Classic";
+  p.equipped.celebration="Confetti Cannon";
+  p.equipped.avatar=null;
+  saveApp(APP);
+  renderShop();
+});
+
+/* =========================
+   Stats rendering + certificates
+   ========================= */
+const statsArea=els("statsArea");
+const certBtn=els("certBtn");
+
+function renderStats(){
+  const p=activeProfile();
+  const lines=[];
+  lines.push(`<div class="toast"><strong>${p.name}</strong> has <strong>${p.totalStars}</strong> stars.</div>`);
+
+  let masteryHtml = `<div class="toast"><strong>Mastery by table</strong><div class="hr"></div>`;
+  masteryHtml += `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;">`;
+  for(let t=1;t<=12;t++){
+    const m=masteryForTable(p,t);
+    const pct = (m==null) ? "—" : `${Math.round(m*100)}%`;
+    const unlock = (m!=null && m>=0.80) ? " (Story unlocked)" : "";
+    masteryHtml += `<div class="chip"><strong>${t}s</strong> <span class="meta">${pct}${unlock}</span></div>`;
+  }
+  masteryHtml += `</div></div>`;
+  lines.push(masteryHtml);
+
+  // PBs summary
+  const pb=p.practice.bests || {table:{},overall:{}};
+  let pbHtml = `<div class="toast"><strong>Personal Bests (timed correct)</strong><div class="hr"></div>`;
+  pbHtml += `<div class="row tight">`;
+  for(const mode of ["multiply","divide","mixed"]){
+    for(const sec of ["30","60"]){
+      const v = pb.overall?.[mode]?.[sec] ?? 0;
+      pbHtml += `<span class="badge">${mode} ${sec}s: ${v}</span>`;
+    }
+  }
+  pbHtml += `</div></div>`;
+  lines.push(pbHtml);
+
+  const wob=topWobblers(p,10);
+  if(wob.length){
+    lines.push(`<div class="toast"><strong>Top wobblers</strong><div class="hr"></div>${wob.map(x=>`<span class="badge">${x.label}</span>`).join(" ")}</div>`);
+  }
+
+  statsArea.innerHTML=lines.join("");
+}
+certBtn.addEventListener("click", openCertificateWizard);
+
+/* =========================
+   Coach mode
+   ========================= */
+const coachUnlockBtn=els("coachUnlockBtn");
+const coachPass=els("coachPass");
+const coachBody=els("coachBody");
+const coachLockRow=els("coachLockRow");
+const coachTimerLock=els("coachTimerLock");
+const coachTableFocus=els("coachTableFocus");
+const coachApplyBtn=els("coachApplyBtn");
+const coachWorksheetBtn=els("coachWorksheetBtn");
+const coachReportBtn=els("coachReportBtn");
+const coachResetBtn=els("coachResetBtn");
+const coachOut=els("coachOut");
+const coachNewPass=els("coachNewPass");
+const coachSavePassBtn=els("coachSavePassBtn");
+const coachCertBtn=els("coachCertBtn");
+
+let coachUnlocked=false;
+
+function refreshCoachUI(){
+  coachTableFocus.innerHTML = `<option value="none">No force</option>`;
+  for(let t=1;t<=12;t++){
+    const opt=document.createElement("option");
+    opt.value=String(t);
+    opt.textContent=`${t}s`;
+    coachTableFocus.appendChild(opt);
+  }
+  const p=activeProfile();
+  coachTimerLock.value = p.settings.coachTimerLock ?? "none";
+  coachTableFocus.value = p.settings.coachTableFocus ?? "none";
+
+  coachBody.style.display = coachUnlocked ? "block" : "none";
+  coachLockRow.style.display = coachUnlocked ? "none" : "flex";
+}
+
+coachUnlockBtn.addEventListener("click", ()=>{
+  if(coachPass.value === (APP.coachPassword || "coach")){
+    coachUnlocked=true;
+    refreshCoachUI();
+    coachOut.textContent="Unlocked. Use your powers for good.";
+  }else alert("Incorrect password.");
+});
+coachApplyBtn.addEventListener("click", ()=>{
+  const p=activeProfile();
+  p.settings.coachTimerLock = coachTimerLock.value;
+  p.settings.coachTableFocus = coachTableFocus.value;
+  saveApp(APP);
+  coachOut.textContent="Applied.";
+});
+coachWorksheetBtn.addEventListener("click", openWorksheetPrintWindow);
+coachReportBtn.addEventListener("click", ()=>{
+  const p=activeProfile();
+  const next = computeSuggestedNextTable(p) || "—";
+  const wob = topWobblers(p,5).map(x=>x.label).join(", ") || "—";
+  coachOut.innerHTML = `<strong>Report for ${p.name}</strong><br/>
+    Total stars: <strong>${p.totalStars}</strong><br/>
+    Suggested next table: <strong>${next}s</strong><br/>
+    Top wobblers: <strong>${wob}</strong><br/>
+    Story unlocked: <strong>${unlockedStoryTables(p).join(", ") || "None yet"}</strong>`;
+});
+coachCertBtn.addEventListener("click", openCertificateWizard);
+
+coachResetBtn.addEventListener("click", ()=>{
+  const name=APP.activeProfile;
+  if(confirm(`Reset all progress for ${name}? This cannot be undone.`)){
+    APP.profiles[name] = makeFreshProfile(name);
+    coachUnlocked=false;
+    saveApp(APP);
+    loadSelectedTables();
+    buildTableUI();
+    refreshStoryUnlockedTables();
+    refreshShopLockUI();
+    updateTopSummary();
+    setPrizeProgress();
+    renderStats();
+    refreshCoachUI();
+    renderPowerupsPanel();
+    alert("Reset complete.");
+  }
+});
+coachSavePassBtn.addEventListener("click", ()=>{
+  const v=coachNewPass.value.trim();
+  if(v.length<3){ alert("Pick a slightly longer password."); return; }
+  APP.coachPassword=v;
+  saveApp(APP);
+  coachOut.textContent="Coach password updated.";
+  coachNewPass.value="";
+});
+
+/* =========================
+   Confetti (rainbow-safe overlay)
+   ========================= */
+const confettiCanvas = els("confettiCanvas");
+const ctx = confettiCanvas.getContext("2d");
+let confettiParticles=[];
+let confettiAnim=null;
+
+function resizeConfetti(){
+  confettiCanvas.width=window.innerWidth;
+  confettiCanvas.height=window.innerHeight;
+}
+window.addEventListener("resize", resizeConfetti);
+resizeConfetti();
+
+const RAINBOW = [
+  "#ff1744","#ff9100","#ffea00","#00c853","#2979ff","#651fff","#d500f9"
+];
+
+function triggerConfetti(kind="light", rainbow=true){
+  confettiCanvas.style.display="block";
+  const n = kind==="dramatic" ? 320 : 160;
+  confettiParticles=[];
+  for(let i=0;i<n;i++){
+    confettiParticles.push({
+      x: Math.random()*confettiCanvas.width,
+      y: -20 - Math.random()*confettiCanvas.height*0.2,
+      vx: (Math.random()-0.5)*(kind==="dramatic"? 9 : 6),
+      vy: (Math.random()*3 + (kind==="dramatic"? 7 : 4)),
+      size: 6 + Math.random()*(kind==="dramatic"? 10 : 6),
+      rot: Math.random()*Math.PI*2,
+      vr: (Math.random()-0.5)*0.35,
+      life: 0,
+      maxLife: 120 + Math.random()*(kind==="dramatic"? 160 : 90),
+      color: rainbow ? RAINBOW[Math.floor(Math.random()*RAINBOW.length)] : "rgba(0,0,0,0.55)"
+    });
+  }
+  if(confettiAnim) cancelAnimationFrame(confettiAnim);
+  animateConfetti();
+}
+function animateConfetti(){
+  ctx.clearRect(0,0,confettiCanvas.width, confettiCanvas.height);
+  let alive=0;
+  for(const p of confettiParticles){
+    p.life++;
+    if(p.life < p.maxLife){
+      alive++;
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if(p.x < -50) p.x = confettiCanvas.width+50;
+      if(p.x > confettiCanvas.width+50) p.x = -50;
+
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(p.rot);
+      // keep confetti vivid but not full opacity, so it feels safe visually
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.6);
+      ctx.restore();
+    }
+  }
+  if(alive>0){
+    confettiAnim=requestAnimationFrame(animateConfetti);
+  }else{
+    confettiCanvas.style.display="none";
+  }
+}
+
+/* =========================
+   Story + Teacher wiring
+   ========================= */
+els("storyStartBtn").addEventListener("click", storyStart);
+els("storyStopBtn").addEventListener("click", storyStop);
+els("storySubmitBtn").addEventListener("click", storySubmit);
+els("storyAns").addEventListener("keydown", e=>{ if(e.key==="Enter") storySubmit(); });
+
+teacherStartBtn.addEventListener("click", teacherStart);
+teacherStopBtn.addEventListener("click", teacherStop);
+els("worksheetBtn").addEventListener("click", openWorksheetPrintWindow);
+
+/* =========================
+   Practice wiring
+   ========================= */
+startBtn.addEventListener("click", startPractice);
+stopBtn.addEventListener("click", ()=>stopPractice(false));
+skipBtn.addEventListener("click", ()=>nextPracticeQuestion());
+
+submitBtn.addEventListener("click", onPracticeAnswerSubmit);
+ansInput.addEventListener("keydown", e=>{ if(e.key==="Enter") onPracticeAnswerSubmit(); });
+
+/* =========================
+   Profile switching
+   ========================= */
+dyslexicToggle.addEventListener("change", ()=>setDyslexicFont(dyslexicToggle.checked));
+
+profileSelect.addEventListener("change", ()=>{
+  if(passPlay.running){
+    alert("Finish Pass & Play before switching profiles.");
+    profileSelect.value = APP.activeProfile;
+    return;
+  }
+  APP.activeProfile = profileSelect.value;
+  saveApp(APP);
+
+  loadSelectedTables();
+  buildTableUI();
+  refreshStoryUnlockedTables();
+  refreshShopLockUI();
+  updateTopSummary();
+  setPrizeProgress();
+  britishBanter(activeProfile());
+  renderPowerupsPanel();
+  renderShop();
+  renderStats();
+  refreshCoachUI();
+
+  if(running) stopPractice(false);
+  if(storyRunning) storyStop();
+  if(teacherTimer) teacherStop();
+});
+
+/* =========================
+   Shop tab hooks
+   ========================= */
+shopTabBtn.addEventListener("click", ()=>{});
+shopCat.addEventListener("change", renderShop);
+
+/* =========================
+   Init
+   ========================= */
+function refreshShopLockUI(){
+  const p=activeProfile();
+  const unlocked = p.totalStars >= shopUnlockThreshold();
+  els("shopLocked").style.display = unlocked ? "none" : "block";
+  els("shopBody").style.display = unlocked ? "block" : "none";
+}
+
+function renderShop(){
+  refreshShopLockUI();
+  const p=activeProfile();
+  els("shopStars").textContent = p.totalStars;
+
+  const catKey = els("shopCat").value;
+  const items = catalogForProfile(p.name)[catKey];
+
+  els("equippedSummary").textContent =
+    `Theme: ${p.equipped.theme ?? "Royal Blue"} • Avatar: ${p.equipped.avatar ?? "—"} • Celebration: ${p.equipped.celebration ?? "Confetti"}`;
+
+  const grid = els("shopGrid");
+  grid.innerHTML = "";
+
+  for(const item of items){
+    const div=document.createElement("div");
+    div.className="shopItem";
+
+    const title=document.createElement("div");
+    title.className="title";
+    title.innerHTML = `<span>${item.name}</span><span>⭐ ${item.cost}</span>`;
+
+    const desc=document.createElement("div");
+    desc.className="desc";
+    desc.textContent=item.desc;
+
+    const row=document.createElement("div");
+    row.className="row";
+
+    const buy=document.createElement("button");
+    if(item.cost===0 && item.unlock==="default") buy.textContent="Owned";
+    else if(item.kind==="powerup") buy.textContent = "Buy";
+    else buy.textContent = isOwned(p,item) ? "Owned" : "Buy";
+
+    buy.disabled = (item.kind!=="powerup" && isOwned(p,item)) || (item.cost>0 && p.totalStars<item.cost) || (p.totalStars<shopUnlockThreshold());
+    buy.onclick=()=>handleShopPurchase(item);
+
+    row.appendChild(buy);
+
+    if(item.kind!=="powerup"){
+      const equip=document.createElement("button");
+      equip.textContent="Equip";
+      equip.disabled = (!isOwned(p,item) && !(item.cost===0)) || (p.totalStars<shopUnlockThreshold() && item.cost>0);
+      equip.onclick=()=>{
+        if(!isOwned(p,item) && item.cost!==0) return;
+        equipItem(p,item);
+        saveApp(APP);
+        renderShop();
+      };
+      row.appendChild(equip);
+    }else{
+      const tag=document.createElement("div");
+      tag.className="meta";
+      tag.textContent = `In pocket: ${powerupCount(p,item.id)}`;
+      div.appendChild(tag);
+    }
+
+    div.appendChild(title);
+    div.appendChild(desc);
+    div.appendChild(row);
+    grid.appendChild(div);
+  }
+}
+
+els("equipDefaultsBtn").addEventListener("click", ()=>{
+  const p=activeProfile();
+  p.equipped.theme="Royal Blue Classic";
+  p.equipped.celebration="Confetti Cannon";
+  p.equipped.avatar=null;
+  saveApp(APP);
+  renderShop();
+});
+
+els("worksheetBtn").addEventListener("click", openWorksheetPrintWindow);
+els("coachWorksheetBtn").addEventListener("click", openWorksheetPrintWindow);
+
+(function init(){
+  populateProfiles();
+  loadSelectedTables();
+  buildTableUI();
+  refreshStoryUnlockedTables();
+  refreshShopLockUI();
+  updateTopSummary();
+  setPrizeProgress();
+  setDyslexicFont(true);
+  britishBanter(activeProfile());
+  renderPowerupsPanel();
+  renderShop();
+  renderStats();
+  refreshCoachUI();
+  updatePracticeHUD();
+})();
+</script>
+</body>
+</html>
